@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+
+  --color-forest-950: #0b2416;
+  --color-forest-900: #0f2e1d;
+  --color-forest-800: #14432a;
+  --color-forest-700: #1f6b3a;
+  --color-forest-600: #2a7d47;
+  --color-leaf-500: #5aa846;
+  --color-leaf-400: #79bf5f;
+  --color-leaf-100: #e6f2df;
+  --color-leaf-50: #f1f7ec;
+  --color-cream: #faf8f3;
+  --color-sand: #f2ede2;
+  --color-earth-600: #9a6a3a;
+  --color-earth-500: #b5804b;
+  --color-earth-100: #f3e7d7;
+  --color-charcoal: #1c2420;
+  --color-muted: #5b655f;
+  --color-line: #e4e0d6;
+
+  --radius-card: 1.25rem;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-fade-up: fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-cream text-charcoal antialiased; font-feature-settings: "cv11", "ss01"; }
+  h1, h2, h3 { @apply font-display tracking-tight; font-optical-sizing: auto; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-forest-700; }
+  input, select, textarea { font-size: 16px; } /* avoid iOS zoom */
+}
+
+@utility container-z {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+@utility eyebrow {
+  @apply inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-forest-700;
+  &::before { content: ""; @apply h-px w-6 bg-forest-700; }
+}
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-primary {
+  @apply btn bg-forest-700 text-white hover:bg-forest-800;
+}
+@utility btn-light {
+  @apply btn bg-white text-forest-800 ring-1 ring-line hover:bg-leaf-50;
+}
+@utility btn-ghost {
+  @apply btn text-forest-800 hover:bg-leaf-50;
+}
+@utility btn-whatsapp {
+  @apply btn bg-[#1faa53] text-white hover:bg-[#178f45];
+}
+@utility btn-danger {
+  @apply btn bg-white text-red-700 ring-1 ring-red-200 hover:bg-red-50;
+}
+@utility btn-sm {
+  @apply !min-h-9 !px-3.5 !text-xs;
+}
+@utility card {
+  @apply rounded-[var(--radius-card)] border border-line bg-white;
+}
+@utility field-label {
+  @apply mb-1.5 block text-sm font-medium text-charcoal;
+}
+@utility field {
+  @apply block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-charcoal shadow-[0_1px_0_rgba(0,0,0,0.02)] placeholder:text-muted/70 focus:border-forest-700 focus:ring-2 focus:ring-forest-700/15 focus:outline-none;
+}
+@utility field-error {
+  @apply mt-1 text-sm text-red-700;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium;
+}
+@utility section {
+  @apply py-16 sm:py-20;
+}
+@utility h-section {
+  @apply font-display text-3xl leading-[1.1] text-charcoal sm:text-4xl;
+}
+
+.leaflet-container { font: inherit; }
