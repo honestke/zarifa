@@ -27,7 +27,8 @@ type DB = {
   subscribers: { email: string; createdAt: string }[];
 };
 
-export const DATA_DIR = path.join(process.cwd(), ".data");
+// On Vercel the project folder is read-only; only /tmp is writable (and temporary).
+export const DATA_DIR = process.env.VERCEL ? path.join("/tmp", "zarifa-data") : path.join(process.cwd(), ".data");
 const FILE = path.join(DATA_DIR, "db.json");
 
 const g = globalThis as unknown as { __zarifaDb?: DB; __zarifaWrite?: Promise<void>; __zarifaMtime?: number };
