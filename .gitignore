@@ -45,5 +45,6 @@ next-env.d.ts
 # local dev backend data
 /.data/
 
+
+# vercel
 .vercel
-.env*
