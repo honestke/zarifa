@@ -17,7 +17,7 @@ export default async function ContactPage(props: PageProps<"/contact">) {
   const s = await (await getRepo()).getSettings();
   const c = s.contact;
   const rows = [
-    c.phone && [Phone, "Phone", c.phone, `tel:${c.phone.replace(/\s/g, "")}`],
+    c.phone && [Phone, "Customer care", c.phone, `tel:${c.phone.replace(/\s/g, "")}`],
     c.whatsapp && [MessageCircle, "WhatsApp", `+${c.whatsapp}`, whatsappLink(c.whatsapp, "Hello Zarifa,")],
     c.email && [Mail, "Email", c.email, `mailto:${c.email}`],
     c.address && [MapPin, "Office", c.address, null],
