@@ -80,12 +80,14 @@ export const DEFAULT_DIVISIONS: Division[] = [
     name: "Zarifa Agri Engineering & Solutions",
     tagline: "Farm systems engineered for African conditions.",
     summary:
-      "Design and advisory for modern production systems. Use the enquiry form to discuss a project with the team. Service details on this page are managed by Zarifa through the admin dashboard.",
+      "Zarifa designs, engineers and supports climate-smart farm systems: hydroponics, greenhouses, Azolla, livestock, irrigation, renewable energy, smart farm automation, contract farming and agribusiness consultancy.",
     services: [
       "Climate-smart agriculture",
       "Hydroponics and greenhouses",
       "Solar irrigation and renewable energy",
       "Azolla and livestock feed systems",
+      "Smart farm systems and automation",
+      "Contract farming and aggregation",
       "Agribusiness consultancy",
     ],
     status: "enquiries",
@@ -104,7 +106,7 @@ export const DEFAULT_DIVISIONS: Division[] = [
 
 export const DEFAULT_SETTINGS: SiteSettings = {
   contact: { phone: "", whatsapp: "", email: "", address: "", hours: "" },
-  social: { facebook: "", instagram: "", x: "", linkedin: "" },
+  social: { facebook: "", instagram: "https://www.instagram.com/zarifa.systems/", x: "", linkedin: "" },
   home: {
     heroTitle: "Connecting Agriculture.",
     heroAccent: "Creating Opportunities.",

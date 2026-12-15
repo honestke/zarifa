@@ -3,11 +3,10 @@
 import { useActionState } from "react";
 import { contactAction } from "@/app/actions/account";
 import { initialState } from "@/app/actions/shared";
+import { SUBJECTS } from "@/lib/contact-topics";
 import { Field, FormMessage, Honeypot, SubmitButton, keepValues } from "./ui";
 
-const SUBJECTS = ["General enquiry", "Help with my account", "Selling on Zarifa", "Report a problem", "Media & partnerships", "Other"];
-
-export function ContactForm() {
+export function ContactForm({ subject = "General enquiry" }: { subject?: string }) {
   const [state, action, isPending] = useActionState(contactAction, initialState);
   const fe = state.fieldErrors ?? {};
   if (state.ok) return <FormMessage state={state} />;
@@ -20,7 +19,7 @@ export function ContactForm() {
         <Field label="Phone" name="c-phone" error={fe.phone}><input id="c-phone" name="phone" type="tel" className="field" autoComplete="tel" placeholder="0712 345 678" /></Field>
       </div>
       <Field label="Subject" name="c-subject" error={fe.subject}>
-        <select id="c-subject" name="subject" className="field" defaultValue="General enquiry">
+        <select id="c-subject" name="subject" className="field" defaultValue={SUBJECTS.includes(subject) ? subject : "General enquiry"}>
           {SUBJECTS.map((s) => <option key={s}>{s}</option>)}
         </select>
       </Field>

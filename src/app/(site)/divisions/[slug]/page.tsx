@@ -35,6 +35,13 @@ export default async function DivisionPage(props: PageProps<"/divisions/[slug]">
             </>
           )}
           {d.slug === "agri-marketplace" && <Link href="/marketplace" className="btn-primary mt-8">Explore Marketplace</Link>}
+          {d.slug === "engineering-solutions" && (
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/solutions" className="btn-primary">Explore all solutions</Link>
+              <Link href="/catalogue" className="btn-light">Product catalogue</Link>
+              <Link href="/flagship" className="btn-light">Flagship initiative</Link>
+            </div>
+          )}
         </div>
         <div className="card p-6 sm:p-8">
           {d.status === "coming-soon" ? (

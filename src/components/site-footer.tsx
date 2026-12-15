@@ -3,18 +3,20 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import type { Category, SiteSettings } from "@/lib/types";
 import { Logo } from "./logo";
 import { NewsletterForm } from "./forms/newsletter-form";
+import { INSTAGRAM_URL } from "@/lib/ecosystem";
 
 export function SiteFooter({ settings, categories }: { settings: SiteSettings; categories: Category[] }) {
   const c = settings.contact;
-  const social = Object.entries(settings.social).filter(([, v]) => v);
+  // Instagram falls back to Zarifa's account until set in Admin → Content.
+  const social = Object.entries({ ...settings.social, instagram: settings.social.instagram || INSTAGRAM_URL }).filter(([, v]) => v);
   const year = new Date().getFullYear();
   return (
     <footer className="mt-auto bg-forest-950 text-white/80">
-      <div className="container-z grid gap-12 py-16 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
+      <div className="container-z grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
         <div>
           <Logo light />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/65">
-            Zarifa connects farmers, suppliers, traders and buyers across Kenya, making agricultural products easier to find and trade.
+            A Kenyan agricultural innovation and engineering company, and the Zarifa Agri Marketplace connecting farmers, suppliers and buyers across Kenya.
           </p>
           <div className="mt-6 space-y-2 text-sm">
             {c.phone && (
@@ -48,7 +50,18 @@ export function SiteFooter({ settings, categories }: { settings: SiteSettings; c
           links={[
             ["/marketplace", "Browse all products"],
             ["/near-me", "Find products near me"],
-            ...categories.slice(0, 5).map((x) => [`/categories/${x.slug}`, x.name] as [string, string]),
+            ...categories.slice(0, 4).map((x) => [`/categories/${x.slug}`, x.name] as [string, string]),
+          ]}
+        />
+        <FooterCol
+          title="Solutions"
+          links={[
+            ["/solutions", "All solutions"],
+            ["/catalogue", "Product catalogue"],
+            ["/flagship", "Flagship initiatives"],
+            ["/projects", "Projects"],
+            ["/research", "Research & innovation"],
+            ["/contact?topic=consultation", "Request a consultation"],
           ]}
         />
         <FooterCol
@@ -56,8 +69,10 @@ export function SiteFooter({ settings, categories }: { settings: SiteSettings; c
           links={[
             ["/about", "About Zarifa"],
             ["/divisions", "Our divisions"],
-            ["/services", "Services & enquiries"],
-            ["/insights", "Market updates & insights"],
+            ["/partners", "Partners"],
+            ["/news", "News & field journal"],
+            ["/careers", "Careers"],
+            ["/services", "Bulk & logistics enquiries"],
             ["/contact", "Contact us"],
           ]}
         />

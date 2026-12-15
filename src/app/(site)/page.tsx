@@ -24,6 +24,8 @@ import { NewsletterForm } from "@/components/forms/newsletter-form";
 import { HomeMap } from "@/components/map/home-map";
 import { DivisionCards } from "@/components/division-cards";
 import { Avatar } from "@/components/avatar";
+import { FieldPostCard, SolutionCard } from "@/components/eco";
+import { COMPANY, DISCIPLINES, FIELD_POSTS, FLAGSHIP, SOLUTIONS } from "@/lib/ecosystem";
 
 export default async function HomePage() {
   const repo = await getRepo();
@@ -89,12 +91,12 @@ export default async function HomePage() {
             </div>
           </div>
         </div>
-        {/* Category ticker */}
+        {/* Discipline ticker */}
         <div className="overflow-hidden border-y border-line bg-white py-4" aria-hidden="true">
           <div className="flex w-max animate-marquee gap-10 whitespace-nowrap">
-            {[...categories, ...categories].map((c, i) => (
+            {[...DISCIPLINES, ...DISCIPLINES].map((d, i) => (
               <span key={i} className="flex items-center gap-10 text-xs font-semibold tracking-[0.22em] text-forest-800 uppercase">
-                {c.name}
+                {d}
                 <Sprout className="h-3.5 w-3.5 text-leaf-500" />
               </span>
             ))}
@@ -113,6 +115,53 @@ export default async function HomePage() {
             <Link href="/divisions" className="btn-ghost">All divisions <ArrowRight className="h-4 w-4" /></Link>
           </div>
           <DivisionCards divisions={settings.divisions} />
+        </div>
+      </section>
+
+      {/* Engineering & solutions */}
+      <section className="section bg-white">
+        <div className="container-z grid gap-10 lg:grid-cols-[1fr_1.3fr]">
+          <div>
+            <p className="eyebrow">Our standard</p>
+            <h2 className="h-section mt-3">Engineered to perform.</h2>
+            <p className="mt-4 text-muted">{COMPANY.standard.body}</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/solutions" className="btn-primary">Explore solutions</Link>
+              <Link href="/contact?topic=consultation" className="btn-light">Request consultation</Link>
+            </div>
+          </div>
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {COMPANY.standard.points.map(([t, b]) => (
+              <li key={t} className="rounded-2xl border border-line p-6">
+                <p className="font-display text-xl">{t}</p>
+                <p className="mt-2 text-sm text-muted">{b}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="container-z">
+          <SectionHead eyebrow="Our solutions" title="A full-stack agritech ecosystem, engineered for Africa" href="/solutions" cta={`All ${SOLUTIONS.length} solution areas`} />
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {SOLUTIONS.slice(0, 6).map((sol) => <SolutionCard key={sol.slug} s={sol} />)}
+          </div>
+        </div>
+      </section>
+
+      {/* Flagship initiative */}
+      <section className="container-z">
+        <div className="grid overflow-hidden rounded-[2rem] bg-forest-900 text-white lg:grid-cols-2">
+          <div className="relative min-h-64">
+            <Image src={FLAGSHIP.image} alt="Conserved fodder bales" fill sizes="(min-width:1024px) 50vw, 100vw" className="object-cover" />
+          </div>
+          <div className="p-8 sm:p-12">
+            <p className="eyebrow !text-leaf-400 before:!bg-leaf-400">Flagship initiative</p>
+            <h2 className="h-section mt-3 !text-white">{FLAGSHIP.title}</h2>
+            <p className="mt-4 text-white/75">{FLAGSHIP.summary}</p>
+            <Link href="/flagship" className="btn-primary mt-8 !bg-leaf-400 !text-forest-950">View the initiative <ArrowRight className="h-4 w-4" /></Link>
+          </div>
         </div>
       </section>
 
@@ -286,6 +335,16 @@ export default async function HomePage() {
         <div className="container-z">
           <SectionHead eyebrow="Just in" title="Latest agricultural listings" href="/marketplace?sort=newest" cta="See all new listings" />
           <ListingGrid items={latest.items} />
+        </div>
+      </section>
+
+      {/* Field journal (Instagram) */}
+      <section className="section bg-white">
+        <div className="container-z">
+          <SectionHead eyebrow="Field journal" title="Moments from Zarifa farms" href="/news" cta="All stories" />
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {FIELD_POSTS.slice(0, 4).map((p) => <FieldPostCard key={p.id} p={p} compact />)}
+          </div>
         </div>
       </section>
 
