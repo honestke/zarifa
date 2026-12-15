@@ -4,3 +4,7 @@ export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || (vercelUrl ? `https://${vercelUrl}` : "http://localhost:3000")
 ).replace(/\/$/, "");
 export const SITE_NAME = "Zarifa";
+
+/** A same-site path to send the user to after login, never another site ("//x", "/\x"). */
+export const safeNext = (n: string | null | undefined, fallback: string) =>
+  n && n.startsWith("/") && !n.startsWith("//") && !n.startsWith("/\\") ? n : fallback;

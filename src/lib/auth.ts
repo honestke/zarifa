@@ -1,4 +1,5 @@
 import "server-only";
+import { SITE_URL } from "./site";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -120,6 +121,7 @@ export async function signUp(i: SignUpInput): Promise<{ error: string | null; ne
     email,
     password: i.password,
     options: {
+      emailRedirectTo: `${SITE_URL}/auth/confirm?next=${encodeURIComponent("/dashboard/profile?welcome=1")}`,
       data: { display_name: i.displayName, role: i.role, seller_type: i.sellerType ?? "", business_name: i.businessName ?? "" },
     },
   });

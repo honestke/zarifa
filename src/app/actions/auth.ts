@@ -1,13 +1,13 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { safeNext } from "@/lib/site";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSessionUser, signIn, signOut, signUp } from "@/lib/auth";
 import { getRepo } from "@/lib/db";
 import { type ActionState, fieldErrors, str } from "./shared";
 
-const safeNext = (n: string, fallback: string) => (n.startsWith("/") && !n.startsWith("//") ? n : fallback);
 
 export async function loginAction(_: ActionState, fd: FormData): Promise<ActionState> {
   const email = str(fd, "email");
