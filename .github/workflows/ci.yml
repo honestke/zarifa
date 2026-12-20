@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: Tests (unit + database access rules on the real migrations)
+        run: npm run test:coverage
+      - name: Production dependencies have no known high-severity vulnerabilities
+        run: npm audit --omit=dev --audit-level=high
+
+  smoke:
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Smoke test the production server
+        run: |
+          npx next start -p 3000 > server.log 2>&1 &
+          for i in $(seq 1 60); do curl -fs -o /dev/null localhost:3000/robots.txt && break; sleep 1; done
+          npm run smoke -- http://localhost:3000 || (cat server.log && exit 1)
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker build -t zarifa .
+      - name: Container runs as non-root and passes the smoke test
+        run: |
+          test "$(docker run --rm --entrypoint id zarifa -u)" != "0"
+          docker run -d --name zarifa -p 3000:3000 zarifa
+          for i in $(seq 1 60); do curl -fs -o /dev/null localhost:3000/robots.txt && break; sleep 1; done
+          node scripts/smoke.mjs http://localhost:3000 || (docker logs zarifa && exit 1)
