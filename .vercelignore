@@ -1,0 +1,7 @@
+# Never upload local secrets or development data.
+.env*
+!.env.example
+.data
+coverage
+supabase/.temp
+*.tsbuildinfo
