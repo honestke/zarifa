@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getSessionUser, signIn, signOut, signUp } from "@/lib/auth";
 import { getRepo } from "@/lib/db";
+import { throttle } from "@/lib/throttle";
 import { type ActionState, fieldErrors, str } from "./shared";
 
 
@@ -13,6 +14,9 @@ export async function loginAction(_: ActionState, fd: FormData): Promise<ActionS
   const email = str(fd, "email");
   const password = String(fd.get("password") ?? "");
   if (!email || !password) return { error: "Enter your email and password." };
+  // Per address, and per account so a botnet cannot guess one user's password.
+  const limited = (await throttle("login")) ?? (await throttle("login", email.toLowerCase()));
+  if (limited) return { error: limited };
   const err = await signIn(email, password);
   if (err) return { error: err };
   const u = await getSessionUser();
@@ -37,6 +41,8 @@ const RegisterSchema = z
   });
 
 export async function registerAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  const limited = await throttle("register");
+  if (limited) return { error: limited };
   const parsed = RegisterSchema.safeParse({
     displayName: str(fd, "displayName"),
     email: str(fd, "email"),

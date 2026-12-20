@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireSeller, getSessionUser } from "@/lib/auth";
+import { throttle } from "@/lib/throttle";
 import { getRepo } from "@/lib/db";
 import { approximate, findCounty } from "@/lib/kenya";
 import { saveImages, MAX_IMAGES } from "@/lib/uploads";
@@ -135,6 +136,8 @@ const REASONS = ["Misleading or fake product", "Suspected fraud or scam", "Wrong
 export async function reportListingAction(_: ActionState, fd: FormData): Promise<ActionState> {
   const reason = str(fd, "reason");
   if (!REASONS.includes(reason)) return { error: "Choose a reason." };
+  const limited = await throttle("report");
+  if (limited) return { error: limited };
   const repo = await getRepo();
   const l = await repo.getListing(str(fd, "listingId"));
   if (!l) return { error: "Listing not found." };

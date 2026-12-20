@@ -7,6 +7,7 @@ import { getRepo } from "@/lib/db";
 import { normaliseKePhone } from "@/lib/format";
 import { findCounty } from "@/lib/kenya";
 import { saveImages } from "@/lib/uploads";
+import { throttle } from "@/lib/throttle";
 import { type ActionState, fieldErrors, isBot, str } from "./shared";
 
 const ProfileSchema = z.object({
@@ -69,6 +70,8 @@ export async function requestVerificationAction() {
 
 export async function contactAction(_: ActionState, fd: FormData): Promise<ActionState> {
   if (isBot(fd)) return { ok: true, message: "Message sent." };
+  const limited = await throttle("contact");
+  if (limited) return { error: limited };
   const parsed = z
     .object({
       name: z.string().min(2, "Enter your name.").max(80),
@@ -91,6 +94,8 @@ export async function contactAction(_: ActionState, fd: FormData): Promise<Actio
 
 export async function subscribeAction(_: ActionState, fd: FormData): Promise<ActionState> {
   if (isBot(fd)) return { ok: true, message: "Subscribed." };
+  const limited = await throttle("subscribe");
+  if (limited) return { error: limited };
   const email = z.email().safeParse(str(fd, "email").toLowerCase());
   if (!email.success) return { error: "Enter a valid email address." };
   await (await getRepo()).subscribe(email.data);
