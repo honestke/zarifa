@@ -117,6 +117,16 @@ function must<T>(res: { data: T | null; error: { message: string } | null }): No
 const SELLER_JOIN = `*, seller:profiles!listings_seller_id_fkey(${PROFILE_COLUMNS})`;
 
 export function supabaseRepo(sb: SupabaseClient): Repo {
+  /** Admin-only email lookup (migration 0002). Before that migration runs, admins see no emails rather than an error. */
+  async function adminEmails(args: { ids?: string[]; term?: string }): Promise<{ id: string; email: string }[]> {
+    const { data, error } = await sb.rpc("admin_profile_emails", args);
+    if (error) {
+      console.error("[admin] email lookup unavailable; run supabase/migrations/0002_harden_access.sql:", error.message);
+      return [];
+    }
+    return (data ?? []) as { id: string; email: string }[];
+  }
+
   return {
     async searchListings(q) {
       const pageSize = q.pageSize ?? DEFAULT_PAGE_SIZE;
@@ -223,13 +233,12 @@ export function supabaseRepo(sb: SupabaseClient): Repo {
       if (filter.verification) qb = qb.eq("verification_requested", true).eq("verified", false);
       if (filter.q) {
         const t = filter.q.replace(/[^\p{L}\p{N} @._+-]/gu, "").slice(0, 80);
-        const byEmail = must(await sb.rpc("admin_profile_emails", { term: t })) as { id: string }[];
-        const ids = byEmail.map((r) => r.id).join(",");
+        const ids = (await adminEmails({ term: t })).map((r) => r.id).join(",");
         qb = qb.or(`display_name.ilike.%${t}%,county.ilike.%${t}%${ids ? `,id.in.(${ids})` : ""}`);
       }
       const profiles = must(await qb).map(toProfile) as Profile[];
       if (!profiles.length) return profiles;
-      const emails = must(await sb.rpc("admin_profile_emails", { ids: profiles.map((p) => p.id) })) as { id: string; email: string }[];
+      const emails = await adminEmails({ ids: profiles.map((p) => p.id) });
       const byId = new Map(emails.map((e) => [e.id, e.email]));
       return profiles.map((p) => ({ ...p, email: byId.get(p.id) ?? "" }));
     },
