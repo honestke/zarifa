@@ -4,6 +4,8 @@ Zarifa's website and business platform. The first live division is the **Zarifa 
 
 Built with Next.js 16 (App Router, Turbopack), React 19, Tailwind CSS v4, Supabase and Leaflet/OpenStreetMap.
 
+![CI](https://github.com/honestke/zarifa/actions/workflows/ci.yml/badge.svg)
+
 ## What's included
 
 - **Corporate site:** home, about, divisions (Agri Marketplace, Agri Engineering & Solutions, placeholder for future divisions), services, insights (hidden until switched on), contact, marketplace rules.
@@ -33,7 +35,7 @@ npm run make-admin -- you@example.com
 ## Going to production with Supabase
 
 1. Create a project at https://supabase.com.
-2. Open **SQL Editor** and run `supabase/migrations/0001_init.sql`. This creates the tables, row-level security, triggers and the `listing-images` storage bucket.
+2. Open **SQL Editor** and run `supabase/migrations/0001_init.sql`, then `0002_harden_access.sql`. They create the tables, row-level security, triggers and the `listing-images` storage bucket, and hide users' emails from the public API.
 3. Under **Authentication → URL configuration**, set the Site URL to your domain. You can decide whether email confirmation is required.
 4. Copy `.env.example` to `.env.local` (or to your host's environment settings) and fill in:
    - `NEXT_PUBLIC_SITE_URL`: your public URL
@@ -47,6 +49,39 @@ npm run make-admin -- you@example.com
 
 Set `RESEND_API_KEY` and `NOTIFY_FROM_EMAIL` (a sender on a domain you have verified with Resend). Without them, notifications only appear in the seller and admin dashboards.
 
+## Security
+
+The public Supabase key ships to every browser, so every rule is enforced in the database and
+tested there:
+- Only reviewed listings go public, and sellers cannot approve their own.
+- Emails are hidden from the API.
+- Enquiries reach only the listing's own seller.
+- Farm locations are rounded to about 1 km.
+
+On top of that, the site has rate limits on sign-in and on public forms, upload checks based on file content, and strict
+browser security headers. See [SECURITY.md](SECURITY.md) and the [threat model](docs/threat-model.md).
+
+## Tests and checks
+
+```bash
+npm test               # unit tests + database access rules (real migrations in an in-process Postgres)
+npm run lint && npm run typecheck
+npm run build && npx next start & npm run smoke   # pages, headers, sign-in redirects, upload and email checks
+```
+
+CI runs all of these on every push, plus `npm audit`, and builds the Docker image and smoke-tests it.
+
+## Self-hosting with Docker
+
+```bash
+docker build -t zarifa \
+  --build-arg NEXT_PUBLIC_SITE_URL=https://zarifa.example \
+  --build-arg NEXT_PUBLIC_SUPABASE_URL=… --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=… .
+docker run -p 3000:3000 -e SUPABASE_SERVICE_ROLE_KEY=… zarifa
+```
+
+The image runs as a non-root user and has a health check.
+
 ## Project layout
 
 ```
@@ -56,5 +91,7 @@ src/components/       UI, forms, map and marketplace components
 src/lib/db/           repository interface + local and Supabase implementations
 src/lib/kenya.ts      47 counties, sub-counties and coordinates
 src/lib/catalog.ts    categories, units, divisions, default settings
-supabase/migrations/  database schema
+supabase/migrations/  database schema and access rules
+tests/                unit tests and database access tests
+scripts/smoke.mjs     production smoke test
 ```
