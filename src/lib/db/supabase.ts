@@ -9,9 +9,16 @@ import { DEFAULT_PAGE_SIZE, slugify, sortListings } from "./query";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Row = Record<string, any>;
 
+/**
+ * Every profile column except email. Emails are withheld from the public and
+ * signed-in roles by column privileges (migration 0002), so "*" would be refused.
+ */
+export const PROFILE_COLUMNS =
+  "id, role, display_name, seller_type, business_name, bio, avatar_url, phone, whatsapp, county, sub_county, town, verified, verification_requested, suspended, is_sample, created_at";
+
 export const toProfile = (r: Row): Profile => ({
   id: r.id,
-  email: r.email,
+  email: r.email ?? "",
   role: r.role,
   displayName: r.display_name,
   sellerType: r.seller_type,
@@ -107,7 +114,7 @@ function must<T>(res: { data: T | null; error: { message: string } | null }): No
   return (res.data ?? []) as NonNullable<T>;
 }
 
-const SELLER_JOIN = "*, seller:profiles!listings_seller_id_fkey(*)";
+const SELLER_JOIN = `*, seller:profiles!listings_seller_id_fkey(${PROFILE_COLUMNS})`;
 
 export function supabaseRepo(sb: SupabaseClient): Repo {
   return {
@@ -193,22 +200,38 @@ export function supabaseRepo(sb: SupabaseClient): Repo {
       return { byCategory, byCounty };
     },
 
+    async emailFor(id) {
+      // Needs the service role: emails are never readable with the public key.
+      const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      if (!key) return null;
+      const { createClient } = await import("@supabase/supabase-js");
+      const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, key, { auth: { persistSession: false } });
+      const { data } = await admin.auth.admin.getUserById(id);
+      return data.user?.email ?? null;
+    },
     async getProfile(id) {
-      const res = await sb.from("profiles").select("*").eq("id", id).maybeSingle();
+      const res = await sb.from("profiles").select(PROFILE_COLUMNS).eq("id", id).maybeSingle();
       return res.data ? toProfile(res.data) : null;
     },
     async updateProfile(id, patch) {
-      return toProfile(must(await sb.from("profiles").update(profileRow(patch)).eq("id", id).select().single()));
+      return toProfile(must(await sb.from("profiles").update(profileRow(patch)).eq("id", id).select(PROFILE_COLUMNS).single()));
     },
     async listProfiles(filter = {}) {
-      let qb = sb.from("profiles").select("*").order("created_at", { ascending: false }).limit(1000);
+      // Only admins list profiles; their emails come from an admin-only function.
+      let qb = sb.from("profiles").select(PROFILE_COLUMNS).order("created_at", { ascending: false }).limit(1000);
       if (filter.role) qb = qb.eq("role", filter.role);
       if (filter.verification) qb = qb.eq("verification_requested", true).eq("verified", false);
       if (filter.q) {
-        const t = filter.q.replace(/[,()]/g, "");
-        qb = qb.or(`display_name.ilike.%${t}%,email.ilike.%${t}%,county.ilike.%${t}%`);
+        const t = filter.q.replace(/[^\p{L}\p{N} @._+-]/gu, "").slice(0, 80);
+        const byEmail = must(await sb.rpc("admin_profile_emails", { term: t })) as { id: string }[];
+        const ids = byEmail.map((r) => r.id).join(",");
+        qb = qb.or(`display_name.ilike.%${t}%,county.ilike.%${t}%${ids ? `,id.in.(${ids})` : ""}`);
       }
-      return must(await qb).map(toProfile);
+      const profiles = must(await qb).map(toProfile) as Profile[];
+      if (!profiles.length) return profiles;
+      const emails = must(await sb.rpc("admin_profile_emails", { ids: profiles.map((p) => p.id) })) as { id: string; email: string }[];
+      const byId = new Map(emails.map((e) => [e.id, e.email]));
+      return profiles.map((p) => ({ ...p, email: byId.get(p.id) ?? "" }));
     },
     async setProfileAdmin(id, patch) {
       must(await sb.from("profiles").update(profileRow(patch)).eq("id", id));
@@ -221,7 +244,7 @@ export function supabaseRepo(sb: SupabaseClient): Repo {
       for (const r of rows) counts.set(r.seller_id, (counts.get(r.seller_id) ?? 0) + 1);
       if (!counts.size) return [];
       const profiles: Profile[] = must(
-        await sb.from("profiles").select("*").in("id", [...counts.keys()]).eq("suspended", false),
+        await sb.from("profiles").select(PROFILE_COLUMNS).in("id", [...counts.keys()]).eq("suspended", false),
       ).map(toProfile);
       return profiles
         .map((p) => ({ ...p, listingCount: counts.get(p.id) ?? 0 }))

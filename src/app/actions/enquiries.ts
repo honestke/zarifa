@@ -6,6 +6,7 @@ import { getSessionUser, requireUser } from "@/lib/auth";
 import { getRepo } from "@/lib/db";
 import { normaliseKePhone, sellerName } from "@/lib/format";
 import { sendEmail } from "@/lib/notify";
+import { throttle } from "@/lib/throttle";
 import { SITE_URL } from "@/lib/site";
 import type { Enquiry, EnquiryStatus } from "@/lib/types";
 import { type ActionState, fieldErrors, isBot, str } from "./shared";
@@ -22,6 +23,8 @@ const KINDS: Enquiry["kind"][] = ["listing", "bulk", "logistics", "partnership",
 
 export async function sendEnquiryAction(_: ActionState, fd: FormData): Promise<ActionState> {
   if (isBot(fd)) return { ok: true, message: "Enquiry sent." };
+  const limited = await throttle("enquiry");
+  if (limited) return { error: limited };
   const parsed = EnquirySchema.safeParse({
     name: str(fd, "name"),
     phone: str(fd, "phone"),
@@ -62,7 +65,7 @@ export async function sendEnquiryAction(_: ActionState, fd: FormData): Promise<A
     const seller = await repo.getProfile(sellerId);
     if (seller && !seller.isSample) {
       await sendEmail(
-        seller.email,
+        await repo.emailFor(seller.id),
         `New Zarifa enquiry: ${listingTitle}`,
         `Hello ${sellerName(seller)},\n\n${parsed.data.name} sent an enquiry about "${listingTitle}".\n\n"${parsed.data.message}"\n\nView and reply: ${SITE_URL}/dashboard/enquiries`,
       );

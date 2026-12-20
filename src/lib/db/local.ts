@@ -81,7 +81,9 @@ export async function saveDb() {
 const now = () => new Date().toISOString();
 
 function withSeller(db: DB, l: Listing) {
-  return { ...l, seller: db.profiles.find((p) => p.id === l.sellerId) ?? null };
+  const seller = db.profiles.find((p) => p.id === l.sellerId);
+  // Listings reach the browser (cards, map): never include the seller's email.
+  return { ...l, seller: seller ? { ...seller, email: "" } : null };
 }
 
 function titleFor(db: DB, listingId: string | null) {
@@ -174,6 +176,10 @@ export const localRepo: Repo = {
     return { byCategory, byCounty };
   },
 
+  async emailFor(id) {
+    const db = await loadDb();
+    return db.profiles.find((p) => p.id === id)?.email ?? null;
+  },
   async getProfile(id) {
     const db = await loadDb();
     return db.profiles.find((p) => p.id === id) ?? null;

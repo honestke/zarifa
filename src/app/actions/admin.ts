@@ -22,7 +22,7 @@ export async function moderateListingAction(fd: FormData) {
   await repo.setListingAdmin(l.id, { moderation, moderationNote: note });
   if (l.seller && !l.seller.isSample && (moderation === "approved" || moderation === "rejected" || moderation === "removed")) {
     await sendEmail(
-      l.seller.email,
+      await repo.emailFor(l.seller.id),
       `Your Zarifa listing "${l.title}" was ${moderation}`,
       `${note ? `Note from Zarifa: ${note}\n\n` : ""}Manage your listings: ${SITE_URL}/dashboard/listings`,
     );

@@ -57,6 +57,8 @@ export interface Repo {
 
   // Profiles
   getProfile(id: string): Promise<Profile | null>;
+  /** A user's email, for server-side notifications only. Never send it to the browser. */
+  emailFor(id: string): Promise<string | null>;
   updateProfile(id: string, patch: ProfileInput): Promise<Profile>;
   listProfiles(filter?: { role?: string; q?: string; verification?: boolean }): Promise<Profile[]>;
   setProfileAdmin(id: string, patch: { role?: Profile["role"]; verified?: boolean; suspended?: boolean; verificationRequested?: boolean }): Promise<void>;
